@@ -38,9 +38,15 @@ def lambda_handler(event, context):
     """Main function entrypoint for lambda."""
     exclude_resources = os.getenv("EXCLUDE_RESOURCES", "no_value")
     # Older than date
-    older_than = os.getenv("OLDER_THAN")
+    older_than = os.getenv("OLDER_THAN", "")
+    older_than_delta = timeparse(older_than)
+    if older_than_delta is None:
+        raise ValueError(
+            f"Invalid OLDER_THAN value {older_than!r}, "
+            "expected a duration such as '0d', '12h' or '7d'"
+        )
     # Convert older_than date to seconds
-    older_than_seconds = time.time() - timeparse(older_than)
+    older_than_seconds = time.time() - older_than_delta
 
     aws_regions = os.getenv("AWS_REGIONS").replace(" ", "").split(",")
 
@@ -82,9 +88,11 @@ def lambda_handler(event, context):
                 strategy = value(region_name=aws_region)
                 strategy.nuke(older_than_seconds)
 
-    no_older_than = [int(s) for s in older_than if s.isdigit() and s == "0"]
-    for aws_region in aws_regions:
-        for key, value in _strategy_with_no_date.items():
-            if key not in exclude_resources and no_older_than == [0]:
-                strategy = value(region_name=aws_region)
-                strategy.nuke()
+    # Resources without creation date cannot be compared with older_than,
+    # so they are only destroyed when older_than is 0 (e.g. "0d").
+    if older_than_delta == 0:
+        for aws_region in aws_regions:
+            for key, value in _strategy_with_no_date.items():
+                if key not in exclude_resources:
+                    strategy = value(region_name=aws_region)
+                    strategy.nuke()

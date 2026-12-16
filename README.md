@@ -22,6 +22,14 @@ This following resources are not supported because creation timestamp are not pr
 *   Database:
     -   dax
 
+The following resources have no creation timestamp, so they are only
+destroyed when `older_than` is set to `0d` (the default):
+
+*   eip
+*   key_pair
+*   security_group
+*   network_acl
+
 ## Usage
 ```hcl
 module "nuke_everything_older_than_7d" {
