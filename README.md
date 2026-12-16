@@ -41,6 +41,20 @@ module "nuke_everything_older_than_7d" {
 }
 ```
 
+To only destroy some resource types, list them in `include_resources`:
+
+```hcl
+module "nuke_s3_and_ec2" {
+  source                         = "diodonfrost/lambda-nuke/aws"
+  name                           = "nuke_s3_and_ec2"
+  cloudwatch_schedule_expression = "cron(0 00 ? * FRI *)"
+  include_resources              = "s3,ec2"
+}
+```
+
+A resource listed in both `include_resources` and `exclude_resources` is not
+destroyed.
+
 ## Examples
 
 *   [Compute-nuke](https://github.com/diodonfrost/terraform-aws-lambda-nuke/tree/master/examples/compute) Create lambda function to nuke compute resources on Friday at 23:00 Gmt
@@ -61,6 +75,7 @@ module "nuke_everything_older_than_7d" {
 | aws_regions | A list of one or more aws regions where the lambda will be apply, default use the current region | list | null | no |
 | cloudwatch_schedule_expression | The scheduling expression | string | `"cron(0 22 ? * MON-FRI *)"` | yes |
 | exclude_resources | Define the resources that will be not destroyed | string | null | no |
+| include_resources | Define the only resources that will be destroyed, as a comma separated list. All supported resources are destroyed when not set | string | null | no |
 | older_than | Only destroy resources that were created before a certain period | string | 0d | no |
 | tags | A map of tags to assign to the resources. | map(any) | null | no |
 

@@ -82,6 +82,30 @@ def lambda_handler(event, context):
         "network_acl": NukeNetworkAcl,
     }
 
+    # When INCLUDE_RESOURCES is set, only destroy the listed resources
+    include_resources = {
+        resource.strip()
+        for resource in os.getenv("INCLUDE_RESOURCES", "").split(",")
+        if resource.strip()
+    }
+    if include_resources:
+        supported_resources = set(_strategy) | set(_strategy_with_no_date)
+        unknown_resources = include_resources - supported_resources
+        if unknown_resources:
+            raise ValueError(
+                "Unknown INCLUDE_RESOURCES value(s): "
+                f"{', '.join(sorted(unknown_resources))}. "
+                f"Supported values: {', '.join(sorted(supported_resources))}"
+            )
+        _strategy = {
+            key: value for key, value in _strategy.items() if key in include_resources
+        }
+        _strategy_with_no_date = {
+            key: value
+            for key, value in _strategy_with_no_date.items()
+            if key in include_resources
+        }
+
     for aws_region in aws_regions:
         for key, value in _strategy.items():
             if key not in exclude_resources:

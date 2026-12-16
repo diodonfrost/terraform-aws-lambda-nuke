@@ -26,6 +26,7 @@ resource "aws_lambda_function" "this" {
     variables = {
       AWS_REGIONS       = var.aws_regions == null ? data.aws_region.current.name : join(", ", var.aws_regions)
       EXCLUDE_RESOURCES = var.exclude_resources
+      INCLUDE_RESOURCES = var.include_resources
       OLDER_THAN        = var.older_than
     }
   }

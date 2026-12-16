@@ -45,6 +45,12 @@ variable "exclude_resources" {
   default     = null
 }
 
+variable "include_resources" {
+  description = "Define the only resources that will be destroyed, as a comma separated list. All supported resources are destroyed when not set"
+  type        = string
+  default     = null
+}
+
 variable "older_than" {
   description = "Only destroy resources that were created before a certain period"
   type        = string
