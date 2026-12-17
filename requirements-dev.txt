@@ -1,10 +1,10 @@
 black==26.*
 boto3==1.*
 botocore==1.*
-isort==7.*
+isort==9.*
 moto==5.*
 pre-commit==4.*
 pytest==9.*
 pytest-cov==7.*
-python-dateutil==2.*
-ruff==0.15.*
+python-dateutil==4.*
+ruff==0.17.*
